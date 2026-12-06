@@ -12,7 +12,9 @@ import { PaymentHistory } from './components/PaymentHistory'
 import { EscrowPanel } from './components/EscrowPanel'
 import type { ForwarderProfile, PaymentRecord } from './components/types'
 
-const TARGET_CHAIN_ID = 5042 // Arc Mainnet
+import { APP_CHAIN_ID, ESCROW_ADDRESS, explorerBase } from '@/lib/chain'
+
+const TARGET_CHAIN_ID = APP_CHAIN_ID // Arc Testnet (PoD escrow)
 
 function loadProfile(address: string): ForwarderProfile | null {
   try {
@@ -99,7 +101,7 @@ function CargoApp({ address }: CargoAppProps) {
               <div className="flex items-center gap-2">
                 <AlertTriangle className="size-4 shrink-0" style={{ color: 'var(--danger)' }} />
                 <span className="text-sm font-medium" style={{ color: 'var(--danger)' }}>
-                  Wrong network — switch to Arc Mainnet
+                  Wrong network — switch to Arc Testnet
                 </span>
               </div>
               <button
@@ -147,7 +149,7 @@ function CargoApp({ address }: CargoAppProps) {
             </h1>
             <p className="mt-1 text-sm" style={{ color: 'var(--muted)' }}>
               {tab === 'dashboard' && 'Your wallet balance and quick actions'}
-              {tab === 'escrow' && 'Lock USDC, confirm delivery, release funds — Arc Mainnet'}
+              {tab === 'escrow' && 'Lock USDC, store proof of delivery on Walrus, release on proof — Arc Testnet'}
               {tab === 'history' && `${records.length} payment${records.length !== 1 ? 's' : ''} · ${totalPaid.toFixed(2)} USDC total`}
               {tab === 'settings' && 'Your company identity for wire documents'}
             </p>
@@ -263,20 +265,20 @@ export default function App() {
           <ConnectKitButton label="Connect Wallet to Start" />
 
           <p className="mt-4 text-xs" style={{ color: 'var(--subtle)' }}>
-            Arc Mainnet · USDC · Real funds, small amounts
+            Arc Testnet · USDC escrow · Proof of delivery on Walrus
           </p>
         </div>
 
         {/* Footer — contract address */}
         <footer className="absolute bottom-4 left-0 right-0 flex justify-center">
           <a
-            href="https://explorer.arc.io/address/0xb56aea1ab82aa8f675eb2fa59d418734046cd92f"
+            href={`${explorerBase()}/address/${ESCROW_ADDRESS}`}
             target="_blank"
             rel="noopener noreferrer"
             className="text-[10px] font-mono transition-opacity hover:opacity-80"
             style={{ color: 'var(--subtle)' }}
           >
-            Contract: 0xb56aea1ab82aa8f675eb2fa59d418734046cd92f
+            Escrow (Arc Testnet): {ESCROW_ADDRESS}
           </a>
         </footer>
       </div>

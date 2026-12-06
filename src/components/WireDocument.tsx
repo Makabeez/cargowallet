@@ -158,7 +158,7 @@ export function WireDocument({ record, profile, onClose }: WireDocumentProps) {
             </Section>
 
             <Section title="Blockchain Proof">
-              <DocRow label="Network" value="Arc Mainnet (USDC)" />
+              <DocRow label="Network" value="Arc Testnet (USDC)" />
               <DocRow label="Transaction Hash" value={fmtAddr(record.txHash)} mono />
               <DocRow label="Settlement Time" value="Instant (sub-second)" last />
             </Section>

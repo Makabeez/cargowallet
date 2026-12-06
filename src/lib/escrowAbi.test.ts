@@ -13,7 +13,8 @@ import { describe, it, expect } from 'bun:test'
 import { createPublicClient, http, keccak256, toBytes, parseEventLogs, type Log } from 'viem'
 import { arc } from 'viem/chains'
 import { ESCROW_ABI } from './escrowAbi'
-import { ESCROW_ADDRESS } from './chain'
+// Mainnet deployment (pre-PoD version). Event layout of ShipmentCreated is unchanged.
+const ESCROW_ADDRESS = '0xb56aea1ab82aa8f675eb2fa59d418734046cd92f'
 
 const RPC = 'https://rpc.mainnet.arc.io'
 const DEPLOY_BLOCK = 28548856n   // block where AirCargoEscrow was deployed

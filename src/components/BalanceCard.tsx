@@ -1,12 +1,12 @@
 import { useAccount, useReadContract } from 'wagmi'
 import { erc20Abi } from 'viem'
 import { ArrowUpRight, RefreshCw, TrendingUp, Package } from 'lucide-react'
-import { getUsdc } from '@/lib/chain'
+import { getUsdc, APP_CHAIN_ID } from '@/lib/chain'
 import { Amount, usdcDecimalsFor } from '@/lib/money'
 import { TokenUSDC } from '@web3icons/react'
 import type { ForwarderProfile } from './types'
 
-const TARGET_CHAIN_ID = 5042 // Arc Mainnet
+const TARGET_CHAIN_ID = APP_CHAIN_ID // Arc Testnet (PoD escrow)
 
 interface BalanceCardProps {
   profile: ForwarderProfile | null
@@ -74,7 +74,7 @@ export function BalanceCard({ profile, onSendClick, totalPaid, paymentCount }: B
 
               <div className="mt-2 flex items-center gap-2">
                 <span className="text-xs text-white/40">
-                  {wrongChain ? 'Switch to Arc Mainnet' : 'USD-pegged · Arc Mainnet'}
+                  {wrongChain ? 'Switch to Arc Testnet' : 'USD-pegged · Arc Testnet'}
                 </span>
                 {profile?.iataCode && (
                   <span

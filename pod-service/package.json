@@ -1,0 +1,23 @@
+{
+  "name": "cargowallet-pod-service",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Proof-of-delivery uploader for CargoWallet: signed PoD -> Walrus (via Morse) -> blob id for the Arc escrow release",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "setup": "node --env-file=.env src/setup.mjs",
+    "start": "node --env-file=.env src/server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "verify": "node src/verify.mjs"
+  },
+  "dependencies": {
+    "@arcadiasystems/morse-sdk": "0.11.0",
+    "@mysten/seal": "1.5.2",
+    "@mysten/sui": "2.38.0",
+    "@mysten/walrus": "1.2.37",
+    "viem": "2.56.3"
+  }
+}

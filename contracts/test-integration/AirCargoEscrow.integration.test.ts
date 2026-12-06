@@ -63,6 +63,10 @@ const MOCK_FALSE = '0x600060005260206000f3' as `0x${string}`;
 
 // ─── ABIs ─────────────────────────────────────────────────────────────────────
 
+// PoD escrow version: release needs a (Walrus blob id, sha256) commitment. Dummy non-zero values here.
+const TEST_POD_BLOB = ('0x' + '11'.repeat(32)) as `0x${string}`;
+const TEST_POD_SHA = ('0x' + '22'.repeat(32)) as `0x${string}`;
+
 const ESCROW_ABI = [
   {
     name: 'createShipment', type: 'function',
@@ -79,7 +83,7 @@ const ESCROW_ABI = [
     stateMutability: 'nonpayable',
   },
   { name: 'fund',            type: 'function', inputs: [{ name: 'shipmentId', type: 'uint256' }], outputs: [], stateMutability: 'nonpayable' },
-  { name: 'confirmDelivery', type: 'function', inputs: [{ name: 'shipmentId', type: 'uint256' }], outputs: [], stateMutability: 'nonpayable' },
+  { name: 'confirmDelivery', type: 'function', inputs: [{ name: 'shipmentId', type: 'uint256' }, { name: 'podBlobId', type: 'bytes32' }, { name: 'podSha256', type: 'bytes32' }], outputs: [], stateMutability: 'nonpayable' },
   { name: 'claim',           type: 'function', inputs: [], outputs: [], stateMutability: 'nonpayable' },
   { name: 'refund',          type: 'function', inputs: [{ name: 'shipmentId', type: 'uint256' }], outputs: [], stateMutability: 'nonpayable' },
   { name: 'cancel',          type: 'function', inputs: [{ name: 'shipmentId', type: 'uint256' }], outputs: [], stateMutability: 'nonpayable' },
@@ -305,7 +309,7 @@ async function main(): Promise<void> {
   await runTest(`Step 4 [Shipment A] confirmDelivery(${baseId}): status→Released(2), claimable[carrier]=700_000, claimable[handler]=300_000`, async () => {
     const { request } = await publicClient.simulateContract({
       address: ESCROW, abi: ESCROW_ABI, functionName: 'confirmDelivery',
-      args: [shipAId], account: FORWARDER,
+      args: [shipAId, TEST_POD_BLOB, TEST_POD_SHA], account: FORWARDER,
     });
     const hash    = await walletClient.writeContract({ ...request, account: FORWARDER, chain: null });
     const receipt = await waitReceipt(publicClient, hash);
@@ -520,7 +524,7 @@ async function main(): Promise<void> {
     const msg = await expectRevert('Step14', () =>
       publicClient.simulateContract({
         address: ESCROW, abi: ESCROW_ABI, functionName: 'confirmDelivery',
-        args: [ship2Id], account: STRANGER,
+        args: [ship2Id, TEST_POD_BLOB, TEST_POD_SHA], account: STRANGER,
       })
     );
     if (!msg.includes('NotForwarder')) throw new Error(`Expected NotForwarder, got: ${msg.slice(0, 200)}`);

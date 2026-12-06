@@ -10,13 +10,14 @@ import {
   ExternalLink, Loader2, X, ChevronDown, ChevronUp,
   Plane, User, Percent, DollarSign, Calendar, RefreshCw,
 } from 'lucide-react'
-import { getUsdc, buildTxExplorerUrl, ESCROW_ADDRESS } from '@/lib/chain'
+import { getUsdc, buildTxExplorerUrl, ESCROW_ADDRESS, APP_CHAIN_ID, explorerBase } from '@/lib/chain'
 import { ESCROW_ABI } from '@/lib/escrowAbi'
 import { parseAmount, Amount, usdcDecimalsFor } from '@/lib/money'
 import type { ForwarderProfile } from './types'
+import { ProofOfDelivery } from './ProofOfDelivery'
 
 // ESCROW_ADDRESS imported from @/lib/chain (committed constant, not env)
-const TARGET_CHAIN_ID = 5042 // Arc Mainnet
+const TARGET_CHAIN_ID = APP_CHAIN_ID // Arc Testnet (PoD escrow)
 
 // ESCROW_ABI imported from @/lib/escrowAbi (generated from compiled artifact)
 
@@ -497,7 +498,7 @@ function CreateShipmentForm({ onClose, onSuccess, chainId }: CreateShipmentFormP
         <button onClick={() => switchChain({ chainId: TARGET_CHAIN_ID })}
           className="w-full rounded-2xl py-3.5 text-sm font-semibold text-white"
           style={{ background: 'var(--danger)' }}>
-          Switch to Arc Mainnet
+          Switch to Arc Testnet
         </button>
       ) : (
         <button
@@ -567,7 +568,7 @@ function ShipmentCard({ id, chainId: _chainId, onRefresh }: ShipmentCardProps) {
   const formattedAmount = Amount.fromRaw(amount, usdcDecimalsFor(TARGET_CHAIN_ID)).toFixed(2)
   const carrierPctStr = ((carrierBps / 10000) * 100).toFixed(0)
   const handlerPctStr = (100 - parseInt(carrierPctStr)).toFixed(0)
-  const explorerBase = 'https://explorer.arc.io'
+  const explorerBaseUrl = explorerBase()
 
   const handleFund = async () => {
     if (!address || !publicClient) return
@@ -599,27 +600,17 @@ function ShipmentCard({ id, chainId: _chainId, onRefresh }: ShipmentCardProps) {
   const actionButton = () => {
     if (!isForwarder) return null
 
-    if (status === 1) { // Funded
+    if (status === 1) { // Funded — release happens in <ProofOfDelivery/> (no proof, no pay)
+      if (!deadlinePassed) return null
       return (
         <div className="flex gap-2 mt-3">
           <button
-            onClick={() => doAction({ address: ESCROW_ADDRESS, abi: ESCROW_ABI, functionName: 'confirmDelivery', args: [id], chainId: TARGET_CHAIN_ID })}
+            onClick={() => doAction({ address: ESCROW_ADDRESS, abi: ESCROW_ABI, functionName: 'refund', args: [id], chainId: TARGET_CHAIN_ID })}
             disabled={isPending || confirming}
-            className="flex-1 rounded-xl py-2.5 text-xs font-semibold text-white disabled:opacity-40 transition-all"
-            style={{ background: 'var(--success)' }}>
-            {isPending || confirming
-              ? <span className="flex items-center justify-center gap-1"><Loader2 className="size-3 animate-spin" />…</span>
-              : 'Confirm Delivery'}
+            className="flex-1 rounded-xl py-2.5 text-xs font-semibold text-white disabled:opacity-40"
+            style={{ background: 'var(--danger)' }}>
+            Refund (deadline passed)
           </button>
-          {deadlinePassed && (
-            <button
-              onClick={() => doAction({ address: ESCROW_ADDRESS, abi: ESCROW_ABI, functionName: 'refund', args: [id], chainId: TARGET_CHAIN_ID })}
-              disabled={isPending || confirming}
-              className="flex-1 rounded-xl py-2.5 text-xs font-semibold text-white disabled:opacity-40"
-              style={{ background: 'var(--danger)' }}>
-              Refund
-            </button>
-          )}
         </div>
       )
     }
@@ -710,9 +701,9 @@ function ShipmentCard({ id, chainId: _chainId, onRefresh }: ShipmentCardProps) {
             className="overflow-hidden border-t" style={{ borderColor: 'var(--border)' }}>
             <div className="px-5 py-4 space-y-3">
               {[
-                { label: 'Forwarder', value: formatAddress(forwarder), link: `${explorerBase}/address/${forwarder}` },
-                { label: 'Carrier', value: formatAddress(carrier), link: `${explorerBase}/address/${carrier}` },
-                { label: 'Handler', value: formatAddress(handler), link: `${explorerBase}/address/${handler}` },
+                { label: 'Forwarder', value: formatAddress(forwarder), link: `${explorerBaseUrl}/address/${forwarder}` },
+                { label: 'Carrier', value: formatAddress(carrier), link: `${explorerBaseUrl}/address/${carrier}` },
+                { label: 'Handler', value: formatAddress(handler), link: `${explorerBaseUrl}/address/${handler}` },
                 { label: 'Split', value: `${carrierPctStr}% carrier / ${handlerPctStr}% handler`, link: undefined },
                 { label: 'Deadline', value: formatDeadline(deadline) + (deadlinePassed ? ' (passed)' : ''), link: undefined },
               ].map(row => (
@@ -730,6 +721,9 @@ function ShipmentCard({ id, chainId: _chainId, onRefresh }: ShipmentCardProps) {
               ))}
               {isError && <p className="text-xs" style={{ color: 'var(--danger)' }}>Transaction failed or was cancelled.</p>}
               {actionButton()}
+              <ProofOfDelivery id={id} status={status} forwarder={forwarder} carrier={carrier} handler={handler}
+                account={address} amountLabel={formattedAmount}
+                onChanged={() => { void refetch(); onRefresh() }} />
             </div>
           </motion.div>
         )}
@@ -806,9 +800,9 @@ export function EscrowPanel({ profile: _profile }: EscrowPanelProps) {
         <AlertTriangle className="size-8 mx-auto" style={{ color: 'var(--danger)' }} />
         <p className="text-sm font-semibold" style={{ color: 'var(--danger)' }}>Contract not yet deployed</p>
         <p className="text-xs" style={{ color: 'var(--muted)' }}>
-          Deploy AirCargoEscrow to Arc Mainnet and set{' '}
-          <span className="mono">ESCROW_ADDRESS</span> in{' '}
-          <span className="mono">src/lib/chain.ts</span>.
+          Deploy AirCargoEscrow to Arc Testnet and set{' '}
+          <span className="mono">VITE_ESCROW_ADDRESS</span> in{' '}
+          <span className="mono">.env</span>.
         </p>
       </div>
     )
@@ -820,7 +814,7 @@ export function EscrowPanel({ profile: _profile }: EscrowPanelProps) {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="display text-xl font-bold" style={{ color: 'var(--ink)' }}>Shipment Escrows</h2>
-          <p className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>Arc Mainnet · AirCargoEscrow</p>
+          <p className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>Arc Testnet · AirCargoEscrow</p>
         </div>
         <div className="flex items-center gap-2">
           <button onClick={onRefresh} className="flex size-8 items-center justify-center rounded-full hover:bg-black/5 transition-colors">
@@ -840,7 +834,7 @@ export function EscrowPanel({ profile: _profile }: EscrowPanelProps) {
           style={{ background: 'rgba(186,43,76,0.08)', border: '1px solid rgba(186,43,76,0.2)' }}>
           <div className="flex items-center gap-2">
             <AlertTriangle className="size-4" style={{ color: 'var(--danger)' }} />
-            <span className="text-sm font-medium" style={{ color: 'var(--danger)' }}>Switch to Arc Mainnet</span>
+            <span className="text-sm font-medium" style={{ color: 'var(--danger)' }}>Switch to Arc Testnet</span>
           </div>
           <button onClick={() => switchChain({ chainId: TARGET_CHAIN_ID })}
             className="rounded-xl px-3 py-1.5 text-xs font-semibold text-white" style={{ background: 'var(--danger)' }}>
@@ -904,7 +898,7 @@ export function EscrowPanel({ profile: _profile }: EscrowPanelProps) {
 
       {/* Footer: contract address */}
       <div className="text-center pt-2">
-        <a href={`https://explorer.arc.io/address/${ESCROW_ADDRESS}`} target="_blank" rel="noreferrer"
+        <a href={`${explorerBase()}/address/${ESCROW_ADDRESS}`} target="_blank" rel="noreferrer"
           className="inline-flex items-center gap-1.5 text-xs mono" style={{ color: 'var(--subtle)' }}>
           AirCargoEscrow: {formatAddress(ESCROW_ADDRESS)} <ExternalLink className="size-3" />
         </a>
@@ -937,7 +931,7 @@ export function EscrowPanel({ profile: _profile }: EscrowPanelProps) {
                     </div>
                     <div>
                       <div className="text-sm font-semibold" style={{ color: 'var(--ink)' }}>New Shipment Escrow</div>
-                      <div className="text-xs" style={{ color: 'var(--muted)' }}>Arc Mainnet · USDC</div>
+                      <div className="text-xs" style={{ color: 'var(--muted)' }}>Arc Testnet · USDC</div>
                     </div>
                   </div>
                   <button onClick={() => setCreateOpen(false)}

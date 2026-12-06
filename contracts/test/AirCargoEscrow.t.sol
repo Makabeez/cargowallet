@@ -22,6 +22,9 @@ contract AirCargoEscrowTest is Test {
     uint256 internal constant MAX_AMOUNT = 10_000_000;
     uint16  internal constant CARRIER_BPS = 7_000;   // 70 %
     uint16  internal constant HANDLER_BPS = 3_000;   // 30 %
+    bytes32 internal constant POD_BLOB  = 0x1d5e0c7a3b9f2e4d6c8a0b1f3e5d7c9a2b4d6f8e0a1c3e5f7092b4d6f8a1c3e5;
+    // literal, not sha256(...): a precompile call would consume vm.prank
+    bytes32 internal constant POD_SHA   = 0x9f2c6b1e4a7d3c8b5e0f1a2d3c4b5a69788796a5b4c3d2e1f001122334455667;
 
     // ─── Contracts ───────────────────────────────────────────────────────────
     MockERC20       internal usdc;
@@ -269,7 +272,7 @@ contract AirCargoEscrowTest is Test {
         uint256 id = _createAndFund();
 
         vm.prank(forwarder);
-        escrow.confirmDelivery(id);
+        escrow.confirmDelivery(id, POD_BLOB, POD_SHA);
 
         // carrier gets 70 % of 5_000_000 = 3_500_000
         assertEq(escrow.claimable(carrier), 3_500_000, "carrier claimable mismatch");
@@ -280,7 +283,7 @@ contract AirCargoEscrowTest is Test {
     function test_ConfirmDelivery_StatusReleased() public {
         uint256 id = _createAndFund();
         vm.prank(forwarder);
-        escrow.confirmDelivery(id);
+        escrow.confirmDelivery(id, POD_BLOB, POD_SHA);
 
         (, , , , , , , , AirCargoEscrow.Status status) = escrow.shipments(id);
         assertEq(uint8(status), uint8(AirCargoEscrow.Status.Released));
@@ -292,7 +295,7 @@ contract AirCargoEscrowTest is Test {
         vm.prank(forwarder);
         vm.expectEmit(true, false, false, true, address(escrow));
         emit AirCargoEscrow.Released(id, 3_500_000, 1_500_000);
-        escrow.confirmDelivery(id);
+        escrow.confirmDelivery(id, POD_BLOB, POD_SHA);
     }
 
     /// TC-4: Non-forwarder calling confirmDelivery reverts NotForwarder
@@ -300,25 +303,82 @@ contract AirCargoEscrowTest is Test {
         uint256 id = _createAndFund();
         vm.prank(stranger);
         vm.expectRevert(AirCargoEscrow.NotForwarder.selector);
-        escrow.confirmDelivery(id);
+        escrow.confirmDelivery(id, POD_BLOB, POD_SHA);
     }
 
     /// TC-8: Double release reverts WrongStatus
     function test_ConfirmDelivery_Twice_Reverts() public {
         uint256 id = _createAndFund();
         vm.prank(forwarder);
-        escrow.confirmDelivery(id);
+        escrow.confirmDelivery(id, POD_BLOB, POD_SHA);
 
         vm.prank(forwarder);
         vm.expectRevert(AirCargoEscrow.WrongStatus.selector);
-        escrow.confirmDelivery(id);
+        escrow.confirmDelivery(id, POD_BLOB, POD_SHA);
     }
 
     function test_ConfirmDelivery_WhenNotFunded_Reverts() public {
         uint256 id = _createShipment();
         vm.prank(forwarder);
         vm.expectRevert(AirCargoEscrow.WrongStatus.selector);
-        escrow.confirmDelivery(id);
+        escrow.confirmDelivery(id, POD_BLOB, POD_SHA);
+    }
+
+    // ─── Proof of delivery (Walrus) ─────────────────────────────────────────
+
+    function test_ConfirmDelivery_StoresProof() public {
+        uint256 id = _createAndFund();
+        vm.warp(block.timestamp + 1 hours);
+        vm.prank(forwarder);
+        escrow.confirmDelivery(id, POD_BLOB, POD_SHA);
+
+        (bytes32 blobId, bytes32 sha, uint64 provenAt) = escrow.deliveryProofs(id);
+        assertEq(blobId, POD_BLOB, "blob id");
+        assertEq(sha, POD_SHA, "sha256");
+        assertEq(provenAt, uint64(block.timestamp), "provenAt");
+    }
+
+    function test_ConfirmDelivery_EmitsDeliveryProven() public {
+        uint256 id = _createAndFund();
+        vm.prank(forwarder);
+        vm.expectEmit(true, true, true, true, address(escrow));
+        emit AirCargoEscrow.DeliveryProven(id, POD_BLOB, POD_SHA, forwarder);
+        escrow.confirmDelivery(id, POD_BLOB, POD_SHA);
+    }
+
+    function test_ConfirmDelivery_ZeroBlob_Reverts() public {
+        uint256 id = _createAndFund();
+        vm.prank(forwarder);
+        vm.expectRevert(AirCargoEscrow.MissingProof.selector);
+        escrow.confirmDelivery(id, bytes32(0), POD_SHA);
+    }
+
+    function test_ConfirmDelivery_ZeroSha_Reverts() public {
+        uint256 id = _createAndFund();
+        vm.prank(forwarder);
+        vm.expectRevert(AirCargoEscrow.MissingProof.selector);
+        escrow.confirmDelivery(id, POD_BLOB, bytes32(0));
+    }
+
+    function test_ConfirmDelivery_MissingProof_LeavesFundsEscrowed() public {
+        uint256 id = _createAndFund();
+        vm.prank(forwarder);
+        vm.expectRevert(AirCargoEscrow.MissingProof.selector);
+        escrow.confirmDelivery(id, bytes32(0), bytes32(0));
+        (, , , , , , , , AirCargoEscrow.Status status) = escrow.shipments(id);
+        assertEq(uint8(status), uint8(AirCargoEscrow.Status.Funded));
+        assertEq(escrow.claimable(carrier), 0);
+        assertEq(usdc.balanceOf(address(escrow)), AMOUNT);
+    }
+
+    function testFuzz_ConfirmDelivery_AnyNonZeroProof(bytes32 blob, bytes32 sha) public {
+        vm.assume(blob != bytes32(0) && sha != bytes32(0));
+        uint256 id = _createAndFund();
+        vm.prank(forwarder);
+        escrow.confirmDelivery(id, blob, sha);
+        (bytes32 b, bytes32 h, ) = escrow.deliveryProofs(id);
+        assertEq(b, blob);
+        assertEq(h, sha);
     }
 
     // ═══════════════════════════════════════════════════════════════════════
@@ -328,7 +388,7 @@ contract AirCargoEscrowTest is Test {
     function test_Claim_CarrierAndHandlerReceiveExactAmounts() public {
         uint256 id = _createAndFund();
         vm.prank(forwarder);
-        escrow.confirmDelivery(id);
+        escrow.confirmDelivery(id, POD_BLOB, POD_SHA);
 
         // carrier claims
         vm.prank(carrier);
@@ -346,7 +406,7 @@ contract AirCargoEscrowTest is Test {
     function test_Claim_EmitsClaimedEvent() public {
         uint256 id = _createAndFund();
         vm.prank(forwarder);
-        escrow.confirmDelivery(id);
+        escrow.confirmDelivery(id, POD_BLOB, POD_SHA);
 
         vm.prank(carrier);
         vm.expectEmit(true, false, false, true, address(escrow));
@@ -553,7 +613,7 @@ contract AirCargoEscrowTest is Test {
 
         // confirmDelivery has no pause guard — must succeed while paused
         vm.prank(forwarder);
-        escrow.confirmDelivery(id);
+        escrow.confirmDelivery(id, POD_BLOB, POD_SHA);
 
         // carrier gets 70 % of 5_000_000 = 3_500_000
         assertEq(escrow.claimable(carrier), 3_500_000, "carrier claimable mismatch");
@@ -589,7 +649,7 @@ contract AirCargoEscrowTest is Test {
 
         // create + fund + confirmDelivery all happen before pause
         vm.prank(forwarder);
-        escrow.confirmDelivery(id);
+        escrow.confirmDelivery(id, POD_BLOB, POD_SHA);
 
         vm.prank(owner);
         escrow.setPaused(true);
@@ -658,7 +718,7 @@ contract AirCargoEscrowTest is Test {
         vm.stopPrank();
 
         vm.prank(forwarder);
-        rEscrow.confirmDelivery(id); // credits claimable[carrier]
+        rEscrow.confirmDelivery(id, POD_BLOB, POD_SHA); // credits claimable[carrier]
 
         // 4. Arm the hook just before the attack.  When carrier calls claim(),
         //    the escrow does safeTransfer → rToken.transfer → _transfer (armed)
@@ -699,7 +759,7 @@ contract AirCargoEscrowTest is Test {
         vm.stopPrank();
 
         vm.prank(forwarder);
-        escrow.confirmDelivery(id);
+        escrow.confirmDelivery(id, POD_BLOB, POD_SHA);
 
         uint256 carrierAmt = escrow.claimable(carrier);
         uint256 handlerAmt = escrow.claimable(handler);
@@ -728,9 +788,9 @@ contract AirCargoEscrowTest is Test {
         vm.stopPrank();
 
         vm.prank(forwarder);
-        escrow.confirmDelivery(id0);
+        escrow.confirmDelivery(id0, POD_BLOB, POD_SHA);
         vm.prank(forwarder);
-        escrow.confirmDelivery(id1);
+        escrow.confirmDelivery(id1, POD_BLOB, POD_SHA);
 
         // Each release adds 3_500_000 to carrier
         assertEq(escrow.claimable(carrier), 7_000_000);

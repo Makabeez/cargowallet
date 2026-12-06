@@ -6,10 +6,10 @@ import {
   Plane, LayoutDashboard, History, Settings, Package,
   ChevronRight, Wifi
 } from 'lucide-react'
-import { getUsdc } from '@/lib/chain'
+import { getUsdc, APP_CHAIN_ID } from '@/lib/chain'
 import { Amount, usdcDecimalsFor } from '@/lib/money'
 
-const TARGET_CHAIN_ID = 5042 // Arc Mainnet
+const TARGET_CHAIN_ID = APP_CHAIN_ID // Arc Testnet (PoD escrow)
 
 export type NavTab = 'dashboard' | 'escrow' | 'history' | 'settings'
 
@@ -134,7 +134,7 @@ export function Sidebar({ activeTab, onTabChange, onSendClick }: SidebarProps) {
           <Wifi className="size-3" style={{ color: '#34d399' }} />
         </div>
         <div>
-          <div className="text-[10px] font-semibold text-white leading-none">Arc Mainnet</div>
+          <div className="text-[10px] font-semibold text-white leading-none">Arc Testnet</div>
           <div className="text-[9px] mt-0.5" style={{ color: 'var(--sidebar-muted)' }}>USDC · Live</div>
         </div>
         <div className="ml-auto flex size-2 items-center justify-center">

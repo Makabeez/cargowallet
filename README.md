@@ -11,7 +11,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-64748B?style=for-the-badge)](LICENSE)
 
 ![Solidity](https://img.shields.io/badge/Solidity-0.8.28-363636?logo=solidity&logoColor=white)
-![Foundry](https://img.shields.io/badge/Foundry-62%2F62_tests-F97316)
+![Foundry](https://img.shields.io/badge/Foundry-68%2F68_tests-F97316)
 ![Slither](https://img.shields.io/badge/Slither-reviewed-6E56CF)
 ![OpenZeppelin](https://img.shields.io/badge/OpenZeppelin-5.1-4E5EE4?logo=openzeppelin&logoColor=white)
 ![USDC](https://img.shields.io/badge/USDC-6_decimals-2775CA)
@@ -22,6 +22,9 @@
 </div>
 
 > **Live on Arc mainnet with real USDC.** Shipment #3 escrowed **1 USDC** for AWB `176-12345675`, then paid **0.70 USDC** to the carrier and **0.30 USDC** to the ground handler. The contract ended back at **0**. Every step is public on [explorer.arc.io](https://explorer.arc.io/address/0xb56Aea1AB82aA8f675Eb2FA59D418734046cD92F). Contract, tests, deployment and app were all built in [Arc Studio](https://studio.arc.io/app/1c925a33-8236-43f6-9886-d5bf8c83d152).
+
+
+> **New — no proof, no pay (Arc + Walrus).** On branch [`arc-walrus-pod`](https://github.com/Makabeez/cargowallet/tree/arc-walrus-pod) the escrow only releases USDC against a proof of delivery (photo + note, signed by the handler or carrier) stored on **Walrus through Morse**. Arc keeps the blob id + sha256; anyone can verify it with no wallet: `cd pod-service && npm i && npm run verify -- <shipmentId> <escrow>`. Details, testnet addresses and the real/simulated table: [docs/ARC-WALRUS.md](docs/ARC-WALRUS.md).
 
 ---
 

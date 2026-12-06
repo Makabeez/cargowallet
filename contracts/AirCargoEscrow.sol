@@ -9,6 +9,10 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 /**
  * @notice Escrows USDC for air-cargo shipments and releases funds on delivery confirmation with two-step ownership transfer.
  * USDC is handled at 6 ERC-20 decimals throughout this contract.
+ * @dev "No proof, no pay": release requires a proof-of-delivery commitment — the Walrus blob ID
+ *      (32 bytes, decoded from Walrus' base64url form) and the sha256 of the stored bytes. The
+ *      contract cannot check Walrus availability itself; anyone can verify by fetching the blob
+ *      from any Walrus aggregator and hashing it against `deliveryProofs[shipmentId]`.
  */
 contract AirCargoEscrow is Ownable2Step, ReentrancyGuard {
     using SafeERC20 for IERC20;
@@ -43,6 +47,7 @@ contract AirCargoEscrow is Ownable2Step, ReentrancyGuard {
     error ZeroAmount();
     error ZeroAddress();
     error NothingToClaim();
+    error MissingProof();
 
     event ShipmentCreated(
         uint256 indexed shipmentId,
@@ -62,10 +67,23 @@ contract AirCargoEscrow is Ownable2Step, ReentrancyGuard {
     event MaxAmountUpdated(uint256 newMax);
     event PausedUpdated(bool paused);
     event Claimed(address indexed recipient, uint256 amount);
+    event DeliveryProven(
+        uint256 indexed shipmentId,
+        bytes32 indexed podBlobId,
+        bytes32 podSha256,
+        address indexed confirmedBy
+    );
+
+    struct DeliveryProof {
+        bytes32 blobId;
+        bytes32 sha256;
+        uint64 provenAt;
+    }
 
     IERC20 public immutable usdc;
     mapping(uint256 => Shipment) public shipments;
     mapping(address => uint256) public claimable;
+    mapping(uint256 => DeliveryProof) public deliveryProofs;
     uint256 public shipmentCount;
     uint256 public maxAmount;
     bool public paused;
@@ -159,16 +177,27 @@ contract AirCargoEscrow is Ownable2Step, ReentrancyGuard {
     }
 
     /**
-     * @notice Confirms delivery and releases escrowed USDC to carrier and handler.
+     * @notice Confirms delivery against a stored proof of delivery and releases escrowed USDC
+     *         to carrier and handler.
      * @param shipmentId The shipment identifier.
+     * @param podBlobId Walrus blob ID of the proof-of-delivery document (raw 32 bytes).
+     * @param podSha256 sha256 of the proof-of-delivery bytes stored in that blob.
      */
-    function confirmDelivery(uint256 shipmentId) external nonReentrant {
+    function confirmDelivery(uint256 shipmentId, bytes32 podBlobId, bytes32 podSha256)
+        external
+        nonReentrant
+    {
         Shipment storage shipment = shipments[shipmentId];
 
         if (shipment.status != Status.Funded) revert WrongStatus();
         if (msg.sender != shipment.forwarder) revert NotForwarder();
+        if (podBlobId == bytes32(0) || podSha256 == bytes32(0)) revert MissingProof();
 
         shipment.status = Status.Released;
+        deliveryProofs[shipmentId] =
+            DeliveryProof({blobId: podBlobId, sha256: podSha256, provenAt: uint64(block.timestamp)});
+
+        emit DeliveryProven(shipmentId, podBlobId, podSha256, msg.sender);
 
         uint256 carrierAmt = (shipment.amount * shipment.carrierBps) / 10_000;
         uint256 handlerAmt = shipment.amount - carrierAmt;

@@ -6,11 +6,11 @@ import {
   X, Loader2, ExternalLink, CheckCircle2, AlertCircle,
   ArrowUpRight, FileText, DollarSign, Hash, Truck
 } from 'lucide-react'
-import { getUsdc, buildTxExplorerUrl } from '@/lib/chain'
+import { getUsdc, buildTxExplorerUrl, APP_CHAIN_ID } from '@/lib/chain'
 import { parseAmount, Amount, usdcDecimalsFor } from '@/lib/money'
 import type { ForwarderProfile, PaymentRecord } from './types'
 
-const TARGET_CHAIN_ID = 5042 // Arc Mainnet
+const TARGET_CHAIN_ID = APP_CHAIN_ID // Arc Testnet (PoD escrow)
 const SPRING = { type: 'spring', stiffness: 420, damping: 44 } as const
 
 interface PaymentSheetProps {
@@ -350,7 +350,7 @@ export function PaymentSheet({ open, onClose, profile, onPaymentComplete }: Paym
                     style={{ background: wrongChain ? 'var(--warning)' : 'var(--accent)' }}
                     disabled={!wrongChain && !ready && touched}
                   >
-                    {wrongChain ? 'Switch to Arc Mainnet'
+                    {wrongChain ? 'Switch to Arc Testnet'
                       : isPending ? <><Loader2 className="size-4 animate-spin" /> Confirm in wallet...</>
                       : isConfirming ? <><Loader2 className="size-4 animate-spin" /> Settling on-chain...</>
                       : 'Send Payment'}
