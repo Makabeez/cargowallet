@@ -41,7 +41,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   return (
     <div>
       <div className="px-5 py-2" style={{ background: 'rgba(11,31,58,0.03)', borderBottom: '1px solid var(--border)' }}>
-        <span className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: 'var(--muted)' }}>{title}</span>
+        <span className="text-[0.625rem] font-semibold uppercase tracking-widest" style={{ color: 'var(--muted)' }}>{title}</span>
       </div>
       {children}
     </div>
@@ -89,7 +89,7 @@ export function WireDocument({ record, profile, onClose }: WireDocumentProps) {
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   <CheckCircle2 className="size-4 text-green-400" />
-                  <span className="text-[10px] font-semibold uppercase tracking-widest text-white/60">
+                  <span className="text-[0.625rem] font-semibold uppercase tracking-widest text-white/60">
                     Air Cargo Wire Document
                   </span>
                 </div>
@@ -121,7 +121,7 @@ export function WireDocument({ record, profile, onClose }: WireDocumentProps) {
 
           {/* Amount hero */}
           <div className="px-6 py-5" style={{ borderBottom: '1px solid var(--border)' }}>
-            <div className="text-[10px] font-semibold uppercase tracking-widest mb-2" style={{ color: 'var(--muted)' }}>
+            <div className="text-[0.625rem] font-semibold uppercase tracking-widest mb-2" style={{ color: 'var(--muted)' }}>
               Amount Transferred
             </div>
             <div className="flex items-baseline gap-2">
@@ -165,7 +165,7 @@ export function WireDocument({ record, profile, onClose }: WireDocumentProps) {
 
             {/* Legal note */}
             <div className="px-5 py-4" style={{ background: 'rgba(11,31,58,0.02)' }}>
-              <p className="text-[10px] leading-relaxed" style={{ color: 'var(--subtle)' }}>
+              <p className="text-[0.625rem] leading-relaxed" style={{ color: 'var(--subtle)' }}>
                 This document confirms an onchain USDC transfer on Arc Testnet. The transaction hash above serves as
                 cryptographic proof of payment. Settlement is instant — no 30-day credit period. For testing purposes;
                 CHF stablecoin issuance pending.

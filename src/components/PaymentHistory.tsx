@@ -107,7 +107,7 @@ export function PaymentHistory({ records, onViewDocument }: PaymentHistoryProps)
                         AWB {record.reference}
                       </span>
                       <span
-                        className="flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider"
+                        className="flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wider"
                         style={{ background: cfg.bg, color: cfg.color }}
                       >
                         <span className="size-1.5 rounded-full inline-block" style={{ background: cfg.dot }} />
@@ -134,7 +134,7 @@ export function PaymentHistory({ records, onViewDocument }: PaymentHistoryProps)
                       {record.amount}
                     </div>
                     <div className="text-xs font-medium mt-0.5" style={{ color: 'var(--muted)' }}>USDC</div>
-                    <div className="text-[10px] mt-1" style={{ color: 'var(--subtle)' }}>
+                    <div className="text-[0.625rem] mt-1" style={{ color: 'var(--subtle)' }}>
                       {formatDate(record.timestamp)}
                     </div>
                   </div>
@@ -166,7 +166,7 @@ export function PaymentHistory({ records, onViewDocument }: PaymentHistoryProps)
 
                   <div className="ml-auto">
                     <div
-                      className="flex items-center gap-1 text-[10px] font-medium"
+                      className="flex items-center gap-1 text-[0.625rem] font-medium"
                       style={{ color: 'var(--subtle)' }}
                     >
                       <ArrowUpRight className="size-3" />

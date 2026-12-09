@@ -31,7 +31,7 @@ function Field({
 }) {
   return (
     <div>
-      <label className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest mb-2" style={{ color: 'var(--muted)' }}>
+      <label className="flex items-center gap-1 text-[0.6875rem] font-semibold uppercase tracking-widest mb-2" style={{ color: 'var(--muted)' }}>
         <Icon className="size-3" />
         {label}{required && <span style={{ color: 'var(--danger)' }}>*</span>}
       </label>
@@ -242,7 +242,7 @@ export function PaymentSheet({ open, onClose, profile, onPaymentComplete }: Paym
                   >
                     <div className="flex items-center gap-1.5 mb-1">
                       <FileText className="size-3.5" style={{ color: 'var(--muted)' }} />
-                      <span className="text-[11px] font-semibold uppercase tracking-widest" style={{ color: 'var(--muted)' }}>
+                      <span className="text-[0.6875rem] font-semibold uppercase tracking-widest" style={{ color: 'var(--muted)' }}>
                         Freight Reference
                       </span>
                     </div>
@@ -265,7 +265,7 @@ export function PaymentSheet({ open, onClose, profile, onPaymentComplete }: Paym
 
                   {/* Amount */}
                   <div>
-                    <label className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-widest mb-2" style={{ color: 'var(--muted)' }}>
+                    <label className="flex items-center gap-1 text-[0.6875rem] font-semibold uppercase tracking-widest mb-2" style={{ color: 'var(--muted)' }}>
                       <DollarSign className="size-3" />
                       Amount (USDC)
                     </label>

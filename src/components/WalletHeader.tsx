@@ -62,14 +62,14 @@ export function Sidebar({ activeTab, onTabChange, onSendClick }: SidebarProps) {
         </div>
         <div>
           <div className="display text-sm font-bold text-white leading-tight tracking-tight">CargoWallet</div>
-          <div className="text-[10px] mt-0.5" style={{ color: 'var(--sidebar-muted)' }}>Air Freight Payments</div>
+          <div className="text-[0.625rem] mt-0.5" style={{ color: 'var(--sidebar-muted)' }}>Air Freight Payments</div>
         </div>
       </div>
 
       {/* Balance pill */}
       {isConnected && (
         <div className="mx-4 mt-4 rounded-2xl px-4 py-3" style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.08)' }}>
-          <div className="text-[10px] font-semibold uppercase tracking-widest mb-1" style={{ color: 'var(--sidebar-muted)' }}>
+          <div className="text-[0.625rem] font-semibold uppercase tracking-widest mb-1" style={{ color: 'var(--sidebar-muted)' }}>
             Wallet Balance
           </div>
           <div className="flex items-baseline gap-1.5">
@@ -79,7 +79,7 @@ export function Sidebar({ activeTab, onTabChange, onSendClick }: SidebarProps) {
             <span className="text-xs font-medium" style={{ color: 'var(--sidebar-muted)' }}>USDC</span>
           </div>
           {shortAddr && (
-            <div className="mono mt-1.5 text-[10px]" style={{ color: 'var(--sidebar-muted)' }}>{shortAddr}</div>
+            <div className="mono mt-1.5 text-[0.625rem]" style={{ color: 'var(--sidebar-muted)' }}>{shortAddr}</div>
           )}
         </div>
       )}
@@ -101,7 +101,7 @@ export function Sidebar({ activeTab, onTabChange, onSendClick }: SidebarProps) {
       {/* Nav */}
       <nav className="mt-6 flex-1 space-y-0.5 px-3">
         <div className="px-2 mb-2">
-          <span className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: 'var(--sidebar-muted)' }}>
+          <span className="text-[0.625rem] font-semibold uppercase tracking-widest" style={{ color: 'var(--sidebar-muted)' }}>
             Navigation
           </span>
         </div>
@@ -134,7 +134,7 @@ export function Sidebar({ activeTab, onTabChange, onSendClick }: SidebarProps) {
           <Wifi className="size-3" style={{ color: '#34d399' }} />
         </div>
         <div>
-          <div className="text-[10px] font-semibold text-white leading-none">Arc Testnet</div>
+          <div className="text-[0.625rem] font-semibold text-white leading-none">Arc Testnet</div>
           <div className="text-[9px] mt-0.5" style={{ color: 'var(--sidebar-muted)' }}>USDC · Live</div>
         </div>
         <div className="ml-auto flex size-2 items-center justify-center">
@@ -168,7 +168,7 @@ export function MobileTopBar({ onSendClick }: { onSendClick: () => void }) {
       </div>
       <div className="flex items-center gap-2">
         {isConnected && shortAddr && (
-          <span className="mono hidden text-[11px] sm:block" style={{ color: 'var(--sidebar-muted)' }}>{shortAddr}</span>
+          <span className="mono hidden text-[0.6875rem] sm:block" style={{ color: 'var(--sidebar-muted)' }}>{shortAddr}</span>
         )}
         {isConnected && (
           <button

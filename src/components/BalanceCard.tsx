@@ -56,7 +56,7 @@ export function BalanceCard({ profile, onSendClick, totalPaid, paymentCount }: B
                 <div className="flex size-5 items-center justify-center rounded-md bg-white/10">
                   <TrendingUp className="size-3 text-white" />
                 </div>
-                <span className="text-[11px] font-semibold uppercase tracking-widest text-white/60">
+                <span className="text-[0.6875rem] font-semibold uppercase tracking-widest text-white/60">
                   {profile?.companyName ?? 'Available Balance'}
                 </span>
               </div>
@@ -136,7 +136,7 @@ export function BalanceCard({ profile, onSendClick, totalPaid, paymentCount }: B
             }}
           >
             <div className="display text-xl font-bold tabular-nums" style={{ color: 'var(--ink)' }}>{s.value}</div>
-            <div className="text-[10px] font-medium mt-0.5" style={{ color: 'var(--muted)' }}>{s.unit}</div>
+            <div className="text-[0.625rem] font-medium mt-0.5" style={{ color: 'var(--muted)' }}>{s.unit}</div>
             <div className="text-[9px] uppercase tracking-widest mt-1 font-semibold" style={{ color: 'var(--subtle)' }}>{s.label}</div>
           </div>
         ))}

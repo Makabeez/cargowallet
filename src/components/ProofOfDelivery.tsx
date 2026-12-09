@@ -102,7 +102,7 @@ export function ProofOfDelivery({ id, status, forwarder, carrier, handler, accou
       <div className="flex items-center gap-1.5">
         <Database className="size-3.5" style={{ color: 'var(--accent)' }} />
         <span className="text-xs font-semibold" style={{ color: 'var(--ink)' }}>Proof of delivery</span>
-        <span className="text-[10px] ml-auto" style={{ color: 'var(--subtle)' }}>Walrus · via Morse</span>
+        <span className="text-[0.625rem] ml-auto" style={{ color: 'var(--subtle)' }}>Walrus · via Morse</span>
       </div>
 
       {/* ── Released: what's committed on Arc + verify ── */}
@@ -156,7 +156,7 @@ export function ProofOfDelivery({ id, status, forwarder, carrier, handler, accou
                 <span style={{ color: 'var(--ink)' }}><b>{p.role}</b> <span className="mono">{short(p.signer)}</span></span>
                 <span style={{ color: 'var(--subtle)' }}>{new Date(p.createdAt).toLocaleTimeString()}</span>
               </div>
-              <div className="flex gap-3 text-[11px]">
+              <div className="flex gap-3 text-[0.6875rem]">
                 <a href={walrusUrl(p.blobId)} target="_blank" rel="noreferrer" className="flex items-center gap-0.5" style={{ color: 'var(--accent-hover)' }}>
                   Walrus blob <ExternalLink className="size-2.5" /></a>
                 <a href={SUI_EXPLORER_TX + p.morse.suiDigest} target="_blank" rel="noreferrer" className="flex items-center gap-0.5" style={{ color: 'var(--accent-hover)' }}>

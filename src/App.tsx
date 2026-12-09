@@ -257,7 +257,7 @@ export default function App() {
                 }}
               >
                 <div className="text-xs font-semibold" style={{ color: 'var(--ink)' }}>{f.label}</div>
-                <div className="text-[11px] mt-0.5" style={{ color: 'var(--muted)' }}>{f.sub}</div>
+                <div className="text-[0.6875rem] mt-0.5" style={{ color: 'var(--muted)' }}>{f.sub}</div>
               </div>
             ))}
           </div>
@@ -275,7 +275,7 @@ export default function App() {
             href={`${explorerBase()}/address/${ESCROW_ADDRESS}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[10px] font-mono transition-opacity hover:opacity-80"
+            className="text-[0.625rem] font-mono transition-opacity hover:opacity-80"
             style={{ color: 'var(--subtle)' }}
           >
             Escrow (Arc Testnet): {ESCROW_ADDRESS}
