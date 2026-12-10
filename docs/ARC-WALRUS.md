@@ -5,12 +5,38 @@
 
 Built for the **Arc + Walrus Challenge** (Canteen, Dec 2026). Delta added during the challenge:
 the escrow release is now gated on a Walrus-stored proof of delivery, uploaded through **Morse**.
+It runs on **both Arc mainnet + Walrus mainnet** and Arc testnet + Walrus testnet, from the same code
+(`NETWORK` / `VITE_NETWORK` switch).
 
-- **Live app (Arc Testnet):** https://cargowallet-pod.vercel.app
-- **Escrow (Arc Testnet):** [`0xD8d7e3BE0Bf2d7d21fDF000B6627C3430318538f`](https://explorer.testnet.arc.io/address/0xD8d7e3BE0Bf2d7d21fDF000B6627C3430318538f)
-- **Morse publication (Sui testnet):** `0x8e8aceaa77d59734a6337748e211ca350703a4b76d677baf17e7a36167cf0611`, collection `pods`
+| | Mainnet (real USDC, real WAL) | Testnet |
+|---|---|---|
+| Live app | https://cargowallet-pod-mainnet.vercel.app | https://cargowallet-pod.vercel.app |
+| Escrow | [`0xD8d7…538f` on Arc mainnet](https://explorer.arc.io/address/0xD8d7e3BE0Bf2d7d21fDF000B6627C3430318538f) (owner: Ledger `0x7245…2187`) | [`0xD8d7…538f` on Arc testnet](https://explorer.testnet.arc.io/address/0xD8d7e3BE0Bf2d7d21fDF000B6627C3430318538f) |
+| Morse publication (collection `pods`) | `0xdb44475c5def4798c59b9cb8eec1bdae85eae26f8d6f78d0b342f2cbbb1c426c` (Sui mainnet) | `0x8e8aceaa77d59734a6337748e211ca350703a4b76d677baf17e7a36167cf0611` (Sui testnet) |
+| Proven shipment | #1 | #0 |
 
-## On-chain proof: one full cycle (shipment #0)
+Same escrow address on both chains: same deployer, first transaction on each.
+
+## Mainnet proof: one full cycle with real USDC (shipment #1)
+
+| Step | Who | Transaction (Arc mainnet) |
+|---|---|---|
+| Deploy escrow (owner = Ledger) | deployer | [`0xba10cf93…f66612`](https://explorer.arc.io/tx/0xba10cf9308e22d2735c803d7d103be94c1da39826da61eab486baaa681f66612) |
+| Create shipment (0.50 USDC, 70/30, AWB `TEST-000-003`) | forwarder | [`0xf03caa51…8d7230`](https://explorer.arc.io/tx/0xf03caa51cbf211942e28af9b8f4ccab1d63269a7a8925a935f94c30e8d8d7230) |
+| Fund: 0.50 USDC into escrow | forwarder | [`0x87d531a4…aa4de4`](https://explorer.arc.io/tx/0x87d531a473cfbe7d4822505ad37143256932625c894a2c4ab064e7b57aaa4de4) |
+| Proof of delivery → **Walrus mainnet** via Morse | handler (signs) | blob `NeqN6zWKTs1mR-aBxePDeTorH4xY1Nbol6Qip4m2m4U` |
+| Release against the proof (`DeliveryProven`) | forwarder | [`0x83e40e06…3262a0`](https://explorer.arc.io/tx/0x83e40e06ec9eab18b226c8e1ca5a7ff485ebde4f27c87834321c2f518c3262a0) |
+| Claim 0.35 USDC | carrier | [`0x7343b752…59188e`](https://explorer.arc.io/tx/0x7343b752259cf2135543807430b31963432b9e5a9223528af6a3f81e3959188e) |
+| Claim 0.15 USDC | ground handler | [`0x83e97df9…f91e99`](https://explorer.arc.io/tx/0x83e97df9c7056b95935b0012b89f1c251bf009cf957dc93a57ddf8a230f91e99) |
+
+Escrow balance after the claims: 0. Shipment #0 on mainnet was created and cancelled before funding
+([`0x6077c5fe…c1bf66`](https://explorer.arc.io/tx/0x6077c5fecd1ae46633bd5960305a1160c952ecf55679c0a49daccedd57c1bf66), [`0xf014e6f2…e589e1`](https://explorer.arc.io/tx/0xf014e6f2c32120298bcaff3b8f5d0069b86f80ceced31716bb2abbc816e589e1)); no USDC moved.
+
+Commitment in the release tx: blob ID `NeqN6zWKTs1mR-aBxePDeTorH4xY1Nbol6Qip4m2m4U`,
+sha256 `0xbc1a86c72da30e4791babf7b170b963254bbce29f348b52a84d8e13d7e33b3da`.
+Raw blob: https://aggregator.walrus-mainnet.walrus.space/v1/blobs/NeqN6zWKTs1mR-aBxePDeTorH4xY1Nbol6Qip4m2m4U
+
+## Testnet proof: one full cycle (shipment #0)
 
 | Step | Who | Transaction |
 |---|---|---|
@@ -54,10 +80,11 @@ anyone ── fetch blob from any Walrus aggregator, sha256 == on-chain? signer 
 ```bash
 git clone -b arc-walrus-pod https://github.com/Makabeez/cargowallet && cd cargowallet/pod-service
 npm install
-node src/verify.mjs 0 0xD8d7e3BE0Bf2d7d21fDF000B6627C3430318538f
+node src/verify.mjs 1 0xD8d7e3BE0Bf2d7d21fDF000B6627C3430318538f --mainnet   # Arc mainnet + Walrus mainnet
+node src/verify.mjs 0 0xD8d7e3BE0Bf2d7d21fDF000B6627C3430318538f             # Arc testnet + Walrus testnet
 ```
 
-It reads `deliveryProofs` on Arc Testnet, fetches the blob from the public Walrus aggregator and checks:
+It reads `deliveryProofs` on Arc, fetches the blob from the public Walrus aggregator of the same network and checks:
 blob hash = on-chain commitment · payload hash · bound to this chain/escrow/shipment ·
 signed by a shipment party · photo hash. Ends with `PROOF VALID`, exit code 0. The app's
 **Verify independently** button runs the same checks in the browser.
@@ -66,13 +93,14 @@ signed by a shipment party · photo hash. Ends with `PROOF VALID`, exit code 0. 
 
 | | Status |
 |---|---|
-| USDC escrow, release, claims on Arc Testnet | **Real** testnet USDC, 7 transactions listed above |
-| Proof blob on Walrus testnet, Morse entry on Sui testnet | **Real** |
+| USDC escrow, release, claims on **Arc mainnet** | **Real** USDC (0.50), transactions listed above |
+| Proof blob on **Walrus mainnet**, Morse entry on Sui mainnet | **Real**, paid in WAL / SUI |
+| Same cycle on Arc testnet + Walrus testnet | **Real** testnet USDC, 7 transactions listed above |
 | Hash + signature verification | **Real**, reproducible by anyone with the command above |
 | Contract cannot read Walrus itself | **Limit:** Arc stores the commitment; availability is checked off-chain by anyone |
 | Proof photos are public | **Limit:** next step is Morse encrypted entries (Seal), shipment parties only |
 | AWBs and cargo in the demo | **Test data:** no real airline or forwarder data |
-| Arc Mainnet contract `0xb56A…D92F` | Previous version (no proof gate), unchanged, branch `main` |
+| Arc Mainnet contract `0xb56A…D92F` | Original CargoWallet escrow (no proof gate), unchanged, branch `main` |
 
 ## Run it yourself
 
@@ -95,7 +123,11 @@ forge create contracts/AirCargoEscrow.sol:AirCargoEscrow --rpc-url https://rpc.t
 
 ### 2. PoD service
 
-Use a **dedicated** Sui testnet wallet: SUI from faucet.sui.io, swap some SUI → WAL at stake-wal.wal.app,
+Set `NETWORK=testnet` or `NETWORK=mainnet` in the service `.env`; the Arc chain, Morse/Sui network and
+Walrus relay/aggregator follow it. The service loads its file with `--env <file>`, and that file always
+wins over the shell environment.
+
+Use a **dedicated** Sui wallet: SUI from faucet.sui.io, swap some SUI → WAL at stake-wal.wal.app,
 export the key (`suiprivkey1…`). Never reuse a wallet that holds real assets.
 
 ```bash
@@ -105,13 +137,13 @@ read -rsp "suiprivkey: " K && sed -i "s|^MORSE_PRIVATE_KEY=.*|MORSE_PRIVATE_KEY=
 sed -i "s|^ESCROW_ADDRESS=.*|ESCROW_ADDRESS=<your escrow>|" .env
 npm test && npm run setup            # first Morse write: creates publication + "pods" collection
 # paste the printed MORSE_PUBLICATION_ID / MORSE_PUBLISHER_CAP_ID into .env
-npm start                            # listens on 127.0.0.1:8099; put it behind HTTPS (tunnel / reverse proxy)
+npm start                            # = node src/server.mjs --env .env, listens on 127.0.0.1:8099; put it behind HTTPS (tunnel / reverse proxy)
 ```
 
 ### 3. Frontend
 
 ```bash
-cp .env.example .env    # set VITE_ESCROW_ADDRESS and VITE_POD_API
+cp .env.example .env    # set VITE_NETWORK (testnet|mainnet), VITE_ESCROW_ADDRESS, VITE_POD_API
 bun install && bun run check && bun run build
 # deploy dist/ anywhere static; add its URL to ALLOWED_ORIGINS in pod-service/.env
 ```

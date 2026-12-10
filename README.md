@@ -24,7 +24,7 @@
 > **Live on Arc mainnet with real USDC.** Shipment #3 escrowed **1 USDC** for AWB `176-12345675`, then paid **0.70 USDC** to the carrier and **0.30 USDC** to the ground handler. The contract ended back at **0**. Every step is public on [explorer.arc.io](https://explorer.arc.io/address/0xb56Aea1AB82aA8f675Eb2FA59D418734046cD92F). Contract, tests, deployment and app were all built in [Arc Studio](https://studio.arc.io/app/1c925a33-8236-43f6-9886-d5bf8c83d152).
 
 
-> **New — no proof, no pay (Arc + Walrus).** On branch [`arc-walrus-pod`](https://github.com/Makabeez/cargowallet/tree/arc-walrus-pod) the escrow only releases USDC against a proof of delivery (photo + note, signed by the handler or carrier) stored on **Walrus through Morse**. Arc keeps the blob id + sha256; anyone can verify it with no wallet: `cd pod-service && npm i && npm run verify -- <shipmentId> <escrow>`. Details, testnet addresses and the real/simulated table: [docs/ARC-WALRUS.md](docs/ARC-WALRUS.md).
+> **New — no proof, no pay (Arc + Walrus), live on mainnet.** On branch [`arc-walrus-pod`](https://github.com/Makabeez/cargowallet/tree/arc-walrus-pod) the escrow only releases USDC against a proof of delivery (photo + note, signed by the handler or carrier) stored on **Walrus through Morse**. Full cycle done with real USDC on **Arc mainnet** and the proof on **Walrus mainnet** ([app](https://cargowallet-pod-mainnet.vercel.app)), plus the same cycle on testnet. Arc keeps the blob ID + sha256; anyone can verify with no wallet: `cd pod-service && npm i && node src/verify.mjs 1 0xD8d7e3BE0Bf2d7d21fDF000B6627C3430318538f --mainnet`. Transactions, addresses and the real/simulated table: [docs/ARC-WALRUS.md](docs/ARC-WALRUS.md).
 
 ---
 
