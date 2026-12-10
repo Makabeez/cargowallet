@@ -4,6 +4,7 @@
 //   GET  /health
 // The app never trusts this index for release: the forwarder's confirmDelivery writes the blob id +
 // sha256 on Arc, and anyone verifies by fetching the blob from a Walrus aggregator and hashing it.
+import './env.mjs' // must stay first: loads --env <file> before anything reads process.env
 import http from 'node:http'
 import fs from 'node:fs'
 import path from 'node:path'

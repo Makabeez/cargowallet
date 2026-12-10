@@ -8,8 +8,8 @@
     "node": ">=20"
   },
   "scripts": {
-    "setup": "node --env-file=.env src/setup.mjs",
-    "start": "node --env-file=.env src/server.mjs",
+    "setup": "node src/setup.mjs --env .env",
+    "start": "node src/server.mjs --env .env",
     "test": "node --test test/*.test.mjs",
     "verify": "node src/verify.mjs"
   },

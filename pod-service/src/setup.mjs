@@ -1,5 +1,6 @@
 // One-time: create the Morse publication + "pods" collection for this deployment.
 // Prints the IDs to paste into .env. Safe to re-run only if you want a NEW publication.
+import './env.mjs'
 import { createPublication, createCollection, StorageMode } from '@arcadiasystems/morse-sdk'
 import { makeMorse } from './morse.mjs'
 
