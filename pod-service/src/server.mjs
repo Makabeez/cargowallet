@@ -8,13 +8,14 @@ import http from 'node:http'
 import fs from 'node:fs'
 import path from 'node:path'
 import { createPublicClient, http as viemHttp, getAddress, isAddress } from 'viem'
-import { arcTestnet } from 'viem/chains'
 import { buildPodBlob } from './pod.mjs'
 import { blobIdToBytes32 } from './blobid.mjs'
 import { makeMorse, addPodEntry } from './morse.mjs'
+import { network } from './network.mjs'
 
 const env = process.env
-const CHAIN_ID = arcTestnet.id // 5042002
+const NET = network(env.NETWORK)
+const CHAIN_ID = NET.arcChain.id // 5042002 testnet, 5042 mainnet
 if (!isAddress(env.ESCROW_ADDRESS ?? '')) throw new Error('ESCROW_ADDRESS missing/invalid')
 for (const k of ['MORSE_PUBLICATION_ID', 'MORSE_PUBLISHER_CAP_ID']) if (!env[k]) throw new Error(`${k} missing — run npm run setup`)
 const ESCROW = getAddress(env.ESCROW_ADDRESS)
@@ -27,7 +28,7 @@ const MAX_PROOFS_PER_SHIPMENT = 3
 const MAX_BODY = 2_500_000
 
 const morse = makeMorse(env)
-const arc = createPublicClient({ chain: arcTestnet, transport: viemHttp(env.ARC_RPC_URL || 'https://rpc.testnet.arc.io') })
+const arc = createPublicClient({ chain: NET.arcChain, transport: viemHttp(env.ARC_RPC_URL || NET.arcRpc) })
 const SHIPMENTS_ABI = [{
   type: 'function', name: 'shipments', stateMutability: 'view',
   inputs: [{ name: '', type: 'uint256' }],
@@ -132,7 +133,7 @@ const server = http.createServer(async (req, res) => {
     }
     const url = new URL(req.url, 'http://x')
     if (req.method === 'GET' && url.pathname === '/health') {
-      return send(res, 200, { ok: true, chainId: CHAIN_ID, escrow: ESCROW, suiSigner: morse.address, publicationId: env.MORSE_PUBLICATION_ID, aggregator: morse.aggregator }, origin)
+      return send(res, 200, { ok: true, network: NET.name, chainId: CHAIN_ID, escrow: ESCROW, suiSigner: morse.address, publicationId: env.MORSE_PUBLICATION_ID, aggregator: morse.aggregator }, origin)
     }
     const m = /^\/api\/pods\/(\d{1,12})$/.exec(url.pathname)
     if (req.method === 'GET' && m) return send(res, 200, { shipmentId: Number(m[1]), proofs: index[m[1]] || [] }, origin)
@@ -144,4 +145,4 @@ const server = http.createServer(async (req, res) => {
   }
 })
 server.requestTimeout = 180_000
-server.listen(PORT, HOST, () => console.log(`[pod] listening on http://${HOST}:${PORT}  escrow ${ESCROW}  sui ${morse.address}`))
+server.listen(PORT, HOST, () => console.log(`[pod] ${NET.name} listening on http://${HOST}:${PORT}  escrow ${ESCROW}  sui ${morse.address}`))

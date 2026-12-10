@@ -10,14 +10,14 @@ import {
   ExternalLink, Loader2, X, ChevronDown, ChevronUp,
   Plane, User, Percent, DollarSign, Calendar, RefreshCw,
 } from 'lucide-react'
-import { getUsdc, buildTxExplorerUrl, ESCROW_ADDRESS, APP_CHAIN_ID, explorerBase } from '@/lib/chain'
+import { getUsdc, buildTxExplorerUrl, ESCROW_ADDRESS, APP_CHAIN_ID, explorerBase, NETWORK_LABEL } from '@/lib/chain'
 import { ESCROW_ABI } from '@/lib/escrowAbi'
 import { parseAmount, Amount, usdcDecimalsFor } from '@/lib/money'
 import type { ForwarderProfile } from './types'
 import { ProofOfDelivery } from './ProofOfDelivery'
 
 // ESCROW_ADDRESS imported from @/lib/chain (committed constant, not env)
-const TARGET_CHAIN_ID = APP_CHAIN_ID // Arc Testnet (PoD escrow)
+const TARGET_CHAIN_ID = APP_CHAIN_ID // Arc network picked by VITE_NETWORK
 
 // ESCROW_ABI imported from @/lib/escrowAbi (generated from compiled artifact)
 
@@ -498,7 +498,7 @@ function CreateShipmentForm({ onClose, onSuccess, chainId }: CreateShipmentFormP
         <button onClick={() => switchChain({ chainId: TARGET_CHAIN_ID })}
           className="w-full rounded-2xl py-3.5 text-sm font-semibold text-white"
           style={{ background: 'var(--danger)' }}>
-          Switch to Arc Testnet
+          Switch to {NETWORK_LABEL}
         </button>
       ) : (
         <button
@@ -800,7 +800,7 @@ export function EscrowPanel({ profile: _profile }: EscrowPanelProps) {
         <AlertTriangle className="size-8 mx-auto" style={{ color: 'var(--danger)' }} />
         <p className="text-sm font-semibold" style={{ color: 'var(--danger)' }}>Contract not yet deployed</p>
         <p className="text-xs" style={{ color: 'var(--muted)' }}>
-          Deploy AirCargoEscrow to Arc Testnet and set{' '}
+          Deploy AirCargoEscrow to {NETWORK_LABEL} and set{' '}
           <span className="mono">VITE_ESCROW_ADDRESS</span> in{' '}
           <span className="mono">.env</span>.
         </p>
@@ -814,7 +814,7 @@ export function EscrowPanel({ profile: _profile }: EscrowPanelProps) {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="display text-xl font-bold" style={{ color: 'var(--ink)' }}>Shipment Escrows</h2>
-          <p className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>Arc Testnet · AirCargoEscrow</p>
+          <p className="text-xs mt-0.5" style={{ color: 'var(--muted)' }}>{NETWORK_LABEL} · AirCargoEscrow</p>
         </div>
         <div className="flex items-center gap-2">
           <button onClick={onRefresh} className="flex size-8 items-center justify-center rounded-full hover:bg-black/5 transition-colors">
@@ -834,7 +834,7 @@ export function EscrowPanel({ profile: _profile }: EscrowPanelProps) {
           style={{ background: 'rgba(186,43,76,0.08)', border: '1px solid rgba(186,43,76,0.2)' }}>
           <div className="flex items-center gap-2">
             <AlertTriangle className="size-4" style={{ color: 'var(--danger)' }} />
-            <span className="text-sm font-medium" style={{ color: 'var(--danger)' }}>Switch to Arc Testnet</span>
+            <span className="text-sm font-medium" style={{ color: 'var(--danger)' }}>Switch to {NETWORK_LABEL}</span>
           </div>
           <button onClick={() => switchChain({ chainId: TARGET_CHAIN_ID })}
             className="rounded-xl px-3 py-1.5 text-xs font-semibold text-white" style={{ background: 'var(--danger)' }}>
@@ -931,7 +931,7 @@ export function EscrowPanel({ profile: _profile }: EscrowPanelProps) {
                     </div>
                     <div>
                       <div className="text-sm font-semibold" style={{ color: 'var(--ink)' }}>New Shipment Escrow</div>
-                      <div className="text-xs" style={{ color: 'var(--muted)' }}>Arc Testnet · USDC</div>
+                      <div className="text-xs" style={{ color: 'var(--muted)' }}>{NETWORK_LABEL} · USDC</div>
                     </div>
                   </div>
                   <button onClick={() => setCreateOpen(false)}

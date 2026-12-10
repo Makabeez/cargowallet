@@ -1,26 +1,26 @@
-// Morse (Walrus CMS on Sui) client, testnet. Server-side signer from MORSE_PRIVATE_KEY.
+// Morse (Walrus CMS on Sui) client. Network follows NETWORK (testnet|mainnet). Server-side signer from MORSE_PRIVATE_KEY.
 import { SuiGrpcClient } from '@mysten/sui/grpc'
 import { Ed25519Keypair } from '@mysten/sui/keypairs/ed25519'
 import {
   KeypairAdapter, morseConfig, DefaultWalrusWriteAdapter, addEntryFromBytes,
 } from '@arcadiasystems/morse-sdk'
 
-export const NETWORK = 'testnet'
-export const RELAY_HOST = 'https://upload-relay.testnet.walrus.space'
+import { network } from './network.mjs'
 
 export function makeMorse(env = process.env) {
   if (!env.MORSE_PRIVATE_KEY?.startsWith('suiprivkey1')) {
     throw new Error('MORSE_PRIVATE_KEY missing or not a suiprivkey1… Bech32 key')
   }
-  const config = morseConfig({ network: NETWORK })
-  const client = new SuiGrpcClient({ network: NETWORK, baseUrl: config.rpcUrl })
+  const net = network(env.NETWORK)
+  const config = morseConfig({ network: net.name })
+  const client = new SuiGrpcClient({ network: net.name, baseUrl: config.rpcUrl })
   const keypair = Ed25519Keypair.fromSecretKey(env.MORSE_PRIVATE_KEY)
   const adapter = new KeypairAdapter(keypair, client)
-  const walrusCfg = { network: NETWORK, suiClient: client }
-  if (env.WALRUS_UPLOAD_RELAY === '1') walrusCfg.uploadRelay = { host: RELAY_HOST, sendTip: { max: 10_000_000 } }
+  const walrusCfg = { network: net.name, suiClient: client }
+  if (env.WALRUS_UPLOAD_RELAY === '1') walrusCfg.uploadRelay = { host: net.walrusRelay, sendTip: { max: 10_000_000 } }
   const walrus = DefaultWalrusWriteAdapter.fromConfig(walrusCfg, keypair)
   return {
-    config, client, keypair, adapter, walrus,
+    net, config, client, keypair, adapter, walrus,
     address: keypair.getPublicKey().toSuiAddress(),
     aggregator: config.walrusEndpoints.aggregator,
   }
@@ -36,7 +36,7 @@ export async function addPodEntry(m, env, { name, bytes, onProgress }) {
     name,
     bytes,
     contentType: 'application/json',
-    upload: { epochs: Number(env.POD_EPOCHS || 30), deletable: true },
+    upload: { epochs: Number(env.POD_EPOCHS || m.net.defaultEpochs), deletable: true },
     onProgress,
   })
 }

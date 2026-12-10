@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { X, ExternalLink, Printer, CheckCircle2 } from 'lucide-react'
 import type { PaymentRecord, ForwarderProfile } from './types'
+import { NETWORK_LABEL } from '@/lib/chain'
 
 interface WireDocumentProps {
   record: PaymentRecord | null
@@ -158,7 +159,7 @@ export function WireDocument({ record, profile, onClose }: WireDocumentProps) {
             </Section>
 
             <Section title="Blockchain Proof">
-              <DocRow label="Network" value="Arc Testnet (USDC)" />
+              <DocRow label="Network" value={`${NETWORK_LABEL} (USDC)`} />
               <DocRow label="Transaction Hash" value={fmtAddr(record.txHash)} mono />
               <DocRow label="Settlement Time" value="Instant (sub-second)" last />
             </Section>
@@ -166,7 +167,7 @@ export function WireDocument({ record, profile, onClose }: WireDocumentProps) {
             {/* Legal note */}
             <div className="px-5 py-4" style={{ background: 'rgba(11,31,58,0.02)' }}>
               <p className="text-[0.625rem] leading-relaxed" style={{ color: 'var(--subtle)' }}>
-                This document confirms an onchain USDC transfer on Arc Testnet. The transaction hash above serves as
+                This document confirms an onchain USDC transfer on {NETWORK_LABEL}. The transaction hash above serves as
                 cryptographic proof of payment. Settlement is instant — no 30-day credit period. For testing purposes;
                 CHF stablecoin issuance pending.
               </p>

@@ -1,7 +1,7 @@
 /**
  * AirCargoEscrow ABI — generated from the compiled artifact (internalType stripped).
  * Single source of truth: do NOT hand-edit. Regenerate after `forge build` with:
- *   node scripts/gen-abi.cjs
+ *   node scripts/gen-abi.mjs
  *
  * Version: proof-of-delivery gated release ("no proof, no pay") —
  *   confirmDelivery(shipmentId, podBlobId, podSha256) + deliveryProofs(shipmentId).

@@ -5,7 +5,7 @@ import { makeMorse } from './morse.mjs'
 
 const m = makeMorse()
 const collection = process.env.MORSE_COLLECTION || 'pods'
-console.log('Sui signer:', m.address)
+console.log(`Sui signer (${m.net.name}):`, m.address)
 
 if (process.env.MORSE_PUBLICATION_ID) {
   console.log('MORSE_PUBLICATION_ID already set — refusing to create a second publication.')

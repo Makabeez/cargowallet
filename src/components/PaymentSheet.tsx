@@ -6,11 +6,11 @@ import {
   X, Loader2, ExternalLink, CheckCircle2, AlertCircle,
   ArrowUpRight, FileText, DollarSign, Hash, Truck
 } from 'lucide-react'
-import { getUsdc, buildTxExplorerUrl, APP_CHAIN_ID } from '@/lib/chain'
+import { getUsdc, buildTxExplorerUrl, APP_CHAIN_ID, NETWORK_LABEL } from '@/lib/chain'
 import { parseAmount, Amount, usdcDecimalsFor } from '@/lib/money'
 import type { ForwarderProfile, PaymentRecord } from './types'
 
-const TARGET_CHAIN_ID = APP_CHAIN_ID // Arc Testnet (PoD escrow)
+const TARGET_CHAIN_ID = APP_CHAIN_ID // Arc network picked by VITE_NETWORK
 const SPRING = { type: 'spring', stiffness: 420, damping: 44 } as const
 
 interface PaymentSheetProps {
@@ -183,7 +183,7 @@ export function PaymentSheet({ open, onClose, profile, onPaymentComplete }: Paym
                   {[
                     { label: 'Amount', value: `${amount} USDC` },
                     { label: 'AWB', value: awbNumber },
-                    { label: 'Network', value: 'Arc Testnet' },
+                    { label: 'Network', value: NETWORK_LABEL },
                   ].map(r => (
                     <div key={r.label} className="flex items-center justify-between">
                       <span className="text-xs" style={{ color: 'var(--muted)' }}>{r.label}</span>
@@ -350,7 +350,7 @@ export function PaymentSheet({ open, onClose, profile, onPaymentComplete }: Paym
                     style={{ background: wrongChain ? 'var(--warning)' : 'var(--accent)' }}
                     disabled={!wrongChain && !ready && touched}
                   >
-                    {wrongChain ? 'Switch to Arc Testnet'
+                    {wrongChain ? `Switch to ${NETWORK_LABEL}`
                       : isPending ? <><Loader2 className="size-4 animate-spin" /> Confirm in wallet...</>
                       : isConfirming ? <><Loader2 className="size-4 animate-spin" /> Settling on-chain...</>
                       : 'Send Payment'}
